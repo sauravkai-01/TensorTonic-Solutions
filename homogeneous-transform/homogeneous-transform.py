@@ -1,13 +1,16 @@
 import numpy as np
 
 def apply_homogeneous_transform(T, points):
-    T = np.asarray(T, dtype=float)
-    points = np.asarray(points, dtype=float)
-    single_point = points.ndim == 1
-    if single_point:
-        points = points.reshape(1, 3)
+    def transform(point):
+        homogeneous = [point[0], point[1], point[2], 1.0]
+        moved = []
+        for row in range(3):
+            total = 0.0
+            for column in range(4):
+                total += T[row][column] * homogeneous[column]
+            moved.append(total)
+        return moved
 
-    ones = np.ones((points.shape[0], 1))
-    points_h = np.concatenate([points, ones], axis=1)
-    transformed = (T @ points_h.T).T[:, :3]
-    return transformed[0] if single_point else transformed
+    if isinstance(points[0], list):
+        return np.array([transform(point) for point in points])
+    return np.array(transform(points))
